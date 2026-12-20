@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Teleprompter - free, runs in your browser</title>
-<meta name="description" content="A free, open-source teleprompter that runs entirely in your browser. No sign-up, no subscription, works offline.">
+<title>免费提词器 · 浏览器版</title>
+<meta name="description" content="免费开源的提词器，在浏览器中即可运行。无需注册或订阅，支持离线使用。">
 <style>
   :root{
     --bg:#0F1115;
@@ -44,40 +44,32 @@
 </style>
 </head>
 <body>
-<h1 class="visually-hidden">Browser teleprompter</h1>
+<h1 class="visually-hidden">浏览器提词器</h1>
 
 <div id="stage"><div id="prompter"></div></div>
 <div id="guide" aria-hidden="true"></div>
-<p class="hint">Space - play/pause · arrows - speed · +/- size · M - mirror · R - restart</p>
+<p class="hint">空格键 播放/暂停 · ↑/↓ 调速 · +/- 调整字号 · M 镜像 · R 从头开始</p>
 
-<div id="bar" role="toolbar" aria-label="Teleprompter controls">
-  <button id="play" aria-pressed="false" aria-label="Play or pause scrolling">▶ Play</button>
-  <button id="restart" aria-label="Scroll back to start">↺ Restart</button>
-  <label>Speed
-    <input id="speed" type="range" min="10" max="160" value="55" step="5" aria-label="Scroll speed">
+<div id="bar" role="toolbar" aria-label="提词器控制栏">
+  <button id="play" aria-pressed="false" aria-label="播放或暂停">▶ 播放</button>
+  <button id="restart" aria-label="从头开始">↺ 从头开始</button>
+  <label>速度
+    <input id="speed" type="range" min="10" max="160" value="55" step="5" aria-label="滚动速度">
   </label>
-  <label>Size
-    <input id="size" type="range" min="3" max="11" value="6" step="0.5" aria-label="Font size">
+  <label>字号
+    <input id="size" type="range" min="3" max="11" value="6" step="0.5" aria-label="字号">
   </label>
-  <button id="mirror" aria-pressed="false" aria-label="Mirror mode for a teleprompter glass">Mirror</button>
-  <button id="edit" aria-label="Edit script text">Text</button>
+  <button id="mirror" aria-pressed="false" aria-label="镜像模式（适用于提词器反光玻璃）">镜像</button>
+  <button id="edit" aria-label="编辑文稿">编辑文稿</button>
 </div>
 
-<div id="editWrap" role="dialog" aria-label="Edit teleprompter script">
-  <textarea id="editor" aria-label="Teleprompter script" spellcheck="false">Welcome. This is your teleprompter.
-
-Tap "Text" to paste your own script.
-
-Press Space, or tap the screen, to start and stop.
-
-Use the arrow keys or the Speed slider to match your pace.
-
-Look just above your camera lens and speak naturally.
-
-You've got this.</textarea>
+<div id="editWrap" role="dialog" aria-label="编辑文稿">
+  <textarea id="editor" aria-label="提词文稿" spellcheck="false">第一遍，名字念错了。
+第二遍，忘了开麦。
+第三遍，终于想起来按录制了。</textarea>
   <div class="row">
-    <button id="editCancel">Cancel</button>
-    <button id="editApply" style="background:var(--accent);color:#1a1205;border-color:var(--accent);font-weight:700">Apply</button>
+    <button id="editCancel">取消</button>
+    <button id="editApply" style="background:var(--accent);color:#1a1205;border-color:var(--accent);font-weight:700">应用</button>
   </div>
 </div>
 
@@ -115,7 +107,7 @@ You've got this.</textarea>
   }
   function setPlay(on){
     playing=on;
-    playBtn.textContent = on ? '⏸ Pause' : '▶ Play';
+    playBtn.textContent = on ? '⏸ 暂停' : '▶ 播放';
     playBtn.setAttribute('aria-pressed', on?'true':'false');
     if(on){ last=null; requestAnimationFrame(frame); }
   }
