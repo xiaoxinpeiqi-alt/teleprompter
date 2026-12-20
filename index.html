@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>免费提词器 · 浏览器版</title>
+<title>AI 悍匪提词器</title>
 <meta name="description" content="免费开源的提词器，在浏览器中即可运行。无需注册或订阅，支持离线使用。">
 <style>
   :root{
@@ -46,7 +46,7 @@
 </style>
 </head>
 <body>
-<h1 class="visually-hidden">浏览器提词器</h1>
+<h1 class="visually-hidden">AI 悍匪提词器</h1>
 
 <div id="stage" tabindex="-1"><div id="prompter"></div></div>
 <div id="guide" aria-hidden="true"></div>
@@ -172,8 +172,12 @@
     editWrap.classList.remove('show');
     editWrap.removeAttribute('aria-modal');
     document.removeEventListener('keydown', trapFocus, true);
-    if(applyChanges){ loadText(); }
-    editBtn.focus();
+    if(applyChanges){
+      loadText();
+      stage.focus({preventScroll:true});
+    }else{
+      editBtn.focus();
+    }
   }
   function trapFocus(e){
     if(e.key==='Escape'){ e.preventDefault(); closeEditor(false); return; }
