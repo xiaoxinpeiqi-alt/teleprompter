@@ -21,6 +21,8 @@
   #stage{position:fixed;inset:0;overflow:hidden;}
   #prompter{position:absolute;left:0;right:0;top:0;padding:60vh 6vw 60vh;
     font-size:6vw;line-height:1.5;font-weight:600;white-space:pre-wrap;text-align:center;will-change:transform;}
+  #prompter > div{min-height:1.5em;}
+  #prompter .highlight{color:var(--accent);}
   #guide{position:fixed;left:0;right:0;top:38%;height:2px;background:rgba(217,118,6,.55);pointer-events:none;}
   #bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:.5rem;flex-wrap:wrap;
     align-items:center;justify-content:center;padding:.6rem .8rem;background:rgba(12,14,18,.94);
@@ -46,12 +48,13 @@
 <body>
 <h1 class="visually-hidden">浏览器提词器</h1>
 
-<div id="stage"><div id="prompter"></div></div>
+<div id="stage" tabindex="-1"><div id="prompter"></div></div>
 <div id="guide" aria-hidden="true"></div>
-<p class="hint">空格键 播放/暂停 · ↑/↓ 调速 · +/- 调整字号 · M 镜像 · R 从头开始</p>
+<p class="hint">空格键 播放/暂停 · ← 上一句 · ↑/↓ 调速 · +/- 调整字号 · M 镜像 · R 从头开始</p>
 
 <div id="bar" role="toolbar" aria-label="提词器控制栏">
   <button id="play" aria-pressed="false" aria-label="播放或暂停">▶ 播放</button>
+  <button id="previous" aria-keyshortcuts="ArrowLeft">← 上一句</button>
   <button id="restart" aria-label="从头开始">↺ 从头开始</button>
   <label>速度
     <input id="speed" type="range" min="10" max="160" value="55" step="5" aria-label="滚动速度">
@@ -78,6 +81,8 @@
   var prompter=document.getElementById('prompter');
   var stage=document.getElementById('stage');
   var playBtn=document.getElementById('play');
+  var previousBtn=document.getElementById('previous');
+  var guide=document.getElementById('guide');
   var speed=document.getElementById('speed');
   var size=document.getElementById('size');
   var mirrorBtn=document.getElementById('mirror');
@@ -90,10 +95,52 @@
 
   var y=0, playing=false, last=null, mirrored=false;
 
-  function loadText(){ prompter.textContent = editor.value; reset(); }
-  function reset(){ y=0; apply(); }
+  var paragraphs=[], highlighted=null;
+
+  function loadText(){
+    prompter.textContent='';
+    paragraphs=[];
+    // Preserve blank lines in the layout, but skip them when stepping back.
+    editor.value.split(/\r\n?|\n/).forEach(function(line){
+      var paragraph=document.createElement('div');
+      paragraph.textContent=line;
+      prompter.appendChild(paragraph);
+      if(line.trim()) paragraphs.push(paragraph);
+    });
+    reset();
+  }
+  function clearHighlight(){
+    if(highlighted) highlighted.classList.remove('highlight');
+    highlighted=null;
+  }
+  function guideCenter(){
+    var rect=guide.getBoundingClientRect();
+    return rect.top+rect.height/2;
+  }
+  function alignHighlighted(){
+    if(!highlighted) return;
+    var lineHeight=parseFloat(getComputedStyle(prompter).lineHeight);
+    y+=highlighted.getBoundingClientRect().top+lineHeight/2-guideCenter();
+    apply();
+  }
+  function previousParagraph(){
+    setPlay(false);
+    stage.focus({preventScroll:true});
+    if(!paragraphs.length) return;
+    var line=guideCenter();
+    var current=paragraphs.findIndex(function(paragraph){
+      return paragraph.getBoundingClientRect().bottom>line;
+    });
+    // Past the end, step back to the last paragraph.
+    if(current===-1) current=paragraphs.length;
+    clearHighlight();
+    highlighted=paragraphs[Math.max(0,current-1)];
+    highlighted.classList.add('highlight');
+    alignHighlighted();
+  }
+  function reset(){ clearHighlight(); y=0; apply(); }
   function apply(){ prompter.style.transform='translateY('+(-y)+'px)'+(mirrored?' scaleX(-1)':''); }
-  function setSize(){ prompter.style.fontSize=size.value+'vw'; }
+  function setSize(){ prompter.style.fontSize=size.value+'vw'; alignHighlighted(); }
   function maxY(){ return prompter.scrollHeight; }
 
   function frame(t){
@@ -109,7 +156,7 @@
     playing=on;
     playBtn.textContent = on ? '⏸ 暂停' : '▶ 播放';
     playBtn.setAttribute('aria-pressed', on?'true':'false');
-    if(on){ last=null; requestAnimationFrame(frame); }
+    if(on){ clearHighlight(); last=null; requestAnimationFrame(frame); }
   }
   function togglePlay(){ setPlay(!playing); }
 
@@ -138,6 +185,8 @@
   }
 
   playBtn.addEventListener('click', togglePlay);
+  previousBtn.addEventListener('click', previousParagraph);
+  window.addEventListener('resize', alignHighlighted);
   restart.addEventListener('click', function(){ setPlay(false); reset(); });
   size.addEventListener('input', setSize);
   mirrorBtn.addEventListener('click', function(){
@@ -149,11 +198,17 @@
 
   stage.addEventListener('click', togglePlay);
 
-  // global hotkeys - skip while modal open or while a control is focused
+  // Keep native editing and slider keys, and allow stepping back from buttons.
   document.addEventListener('keydown', function(e){
     if(editWrap.classList.contains('show')) return;
     var tag=e.target.tagName;
-    if(tag==='TEXTAREA'||tag==='INPUT'||tag==='BUTTON') return;
+    if(tag==='TEXTAREA'||tag==='INPUT') return;
+    if(e.key==='ArrowLeft'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+      e.preventDefault();
+      previousParagraph();
+      return;
+    }
+    if(tag==='BUTTON') return;
     if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
     else if(e.key==='ArrowUp'){ e.preventDefault(); speed.value=Math.min(160,Number(speed.value)+5); }
     else if(e.key==='ArrowDown'){ e.preventDefault(); speed.value=Math.max(10,Number(speed.value)-5); }
